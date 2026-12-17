@@ -20,7 +20,7 @@ export const CASE_DETAILS = {
   },
   witness2: {
     key: 'witness2',
-    name: 'Barsha Singha',
+    name: 'Barsha Manna',
     role: 'Witness 2',
   },
 };

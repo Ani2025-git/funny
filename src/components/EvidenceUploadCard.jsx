@@ -20,10 +20,10 @@ export function EvidenceUploadCard({ evidenceUrl, onUpload, onClear }) {
     <section className="rounded-2xl bg-courtCard border border-goldGlow/30 p-5 sm:p-6 shadow-xl no-print">
       <h2 className="font-serif text-xl font-bold text-goldBright flex items-center gap-2 mb-1">
         <UploadCloud size={18} />
-        <span>Evidence Upload (Optional)</span>
+        <span>Submit Screenshot Evidence</span>
       </h2>
       <p className="text-xs text-slate-400 mb-4">
-        Upload a funny chat screenshot to attach directly to the official certificate docket:
+        Attach photographic proof to Exhibit A of the official docket:
       </p>
 
       <div
@@ -61,7 +61,7 @@ export function EvidenceUploadCard({ evidenceUrl, onUpload, onClear }) {
           Drag &amp; drop screenshot here, or <span className="text-goldBright underline">browse</span>
         </p>
         <p className="text-[11px] text-slate-500 mt-1">
-          Displayed as &ldquo;Exhibit A: Undeniable Proof of Audacity.&rdquo;
+          Exhibit A: Undeniable Proof of Audacity
         </p>
       </div>
 
@@ -74,7 +74,7 @@ export function EvidenceUploadCard({ evidenceUrl, onUpload, onClear }) {
               onClear();
               if (inputRef.current) inputRef.current.value = '';
             }}
-            className="inline-flex items-center gap-1 text-rose-400 hover:underline"
+            className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-rose-400 hover:underline"
           >
             <Trash2 size={13} />
             <span>Remove</span>

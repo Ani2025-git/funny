@@ -11,12 +11,12 @@ export function DramaMeter({ groundsCount, isReconciled }) {
       className="max-w-4xl mx-auto rounded-2xl bg-courtCard/90 border border-goldGlow/35 p-4 sm:p-5 shadow-[0_0_35px_rgba(185,28,28,0.18)] no-print"
       aria-label="Live Drama and Patience Meter"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-goldBright">
-          <Flame size={15} className="text-rose-400" />
+          <Flame size={15} className="text-rose-400 shrink-0" />
           <span>Live Drama &amp; Patience Meter</span>
         </span>
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-200">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-semibold text-slate-200">
           <span>
             Patience Left: <strong className="text-emerald-300">{patiencePct}%</strong>
           </span>
@@ -24,17 +24,17 @@ export function DramaMeter({ groundsCount, isReconciled }) {
             Drama Level: <strong className="text-rose-400">{dramaPct}%</strong>
           </span>
           <span className="inline-flex items-center gap-1 text-amber-300">
-            <Coffee size={13} />
+            <Coffee size={13} className="shrink-0" />
             <span>Pending Treats: {isReconciled ? '1 Grand Treat' : '∞'}</span>
           </span>
           <span className="inline-flex items-center gap-1 text-slate-300">
-            <Clock size={13} />
+            <Clock size={13} className="shrink-0" />
             <span>Late Replies: Uncountable</span>
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         <div>
           <div className="flex justify-between text-[11px] text-slate-400 mb-1">
             <span>Patience Left</span>

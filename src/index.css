@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
 body {
   background-color: #070b14;
   background-image:
@@ -10,6 +11,7 @@ body {
     radial-gradient(circle at 88% 82%, rgba(30, 58, 138, 0.2), transparent 46%);
   color: #f8fafc;
   font-family: 'Inter', system-ui, sans-serif;
+  max-width: 100%;
   overflow-x: hidden;
 }
 
@@ -96,6 +98,21 @@ body {
 
 .animate-cursive {
   animation: cursiveReveal 0.6s ease-out forwards;
+}
+
+@keyframes epilogueFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-epilogue-enter {
+  animation: epilogueFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media print {
