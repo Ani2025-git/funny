@@ -4,17 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        abyss: '#070b14',
-        courtCard: '#0e1526',
-        ivoryPaper: '#fbf7ed',
-        ivoryShade: '#f2ead9',
-        goldGlow: '#d4af37',
-        goldBright: '#f1cf65',
-        crimsonGlow: '#b91c1c',
+        obsidian: '#06070d',
+        midnightNavy: '#0c1020',
+        roseGold: '#e8b4b8',
+        roseGoldDeep: '#c78283',
+        crimsonRose: '#be123c',
+        neonPink: '#fb7185',
       },
       fontFamily: {
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
-        cursive: ['"Dancing Script"', 'cursive'],
+        cormorant: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        cursive: ['"Great Vibes"', 'cursive'],
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
       },
     },

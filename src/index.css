@@ -4,130 +4,128 @@
 
 html,
 body {
-  background-color: #070b14;
+  background-color: #06070d;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 46%),
-    radial-gradient(circle at 12% 78%, rgba(185, 28, 28, 0.18), transparent 44%),
-    radial-gradient(circle at 88% 82%, rgba(30, 58, 138, 0.2), transparent 46%);
-  color: #f8fafc;
+    radial-gradient(circle at 18% 12%, rgba(190, 18, 60, 0.2), transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(232, 180, 184, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(244, 63, 94, 0.14), transparent 50%);
+  color: #f8f5f6;
   font-family: 'Inter', system-ui, sans-serif;
   max-width: 100%;
   overflow-x: hidden;
 }
 
-.parchment-surface {
-  background-color: #fbf7ed;
-  background-image:
-    radial-gradient(rgba(160, 125, 65, 0.08) 1px, transparent 0),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(235, 224, 200, 0.42));
-  background-size: 18px 18px, 100% 100%;
+.glass-card {
+  background: rgba(15, 19, 36, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(232, 180, 184, 0.22);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
 }
 
-/* Breaking News Ticker Marquee */
-@keyframes tickerScroll {
+.glass-card-glow {
+  background: linear-gradient(155deg, rgba(24, 18, 34, 0.82), rgba(10, 13, 25, 0.88));
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(251, 113, 133, 0.34);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(190, 18, 60, 0.16);
+}
+
+/* Floating Heart & Star Particles */
+@keyframes floatParticle {
   0% {
-    transform: translateX(0%);
+    transform: translateY(0) translateX(0) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.35;
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateY(-105vh) translateX(26px) scale(1.1) rotate(16deg);
+    opacity: 0;
   }
 }
 
-.animate-ticker {
-  display: inline-flex;
-  white-space: nowrap;
-  animation: tickerScroll 28s linear infinite;
+.particle-float {
+  animation: floatParticle linear infinite;
 }
 
-.animate-ticker:hover {
-  animation-play-state: paused;
+/* Passcode Shake on Error */
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
 }
 
-/* Screen shake on gavel slam */
-@keyframes gavelShake {
-  0%, 100% { transform: translate(0, 0); }
-  15% { transform: translate(-7px, 4px) rotate(-0.35deg); }
-  30% { transform: translate(7px, -4px) rotate(0.35deg); }
-  45% { transform: translate(-5px, -3px); }
-  60% { transform: translate(5px, 3px); }
-  75% { transform: translate(-2px, 1px); }
+.animate-error-shake {
+  animation: errorShake 0.4s ease;
 }
 
-.animate-gavel-shake {
-  animation: gavelShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-
-/* Giant red stamp slam */
-@keyframes stampSlam {
+/* Smooth fade-in */
+@keyframes fadeSlideUp {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(3) rotate(-25deg);
-    filter: blur(4px);
-  }
-  65% {
-    opacity: 0.96;
-    transform: translate(-50%, -50%) scale(0.9) rotate(-10deg);
-    filter: blur(0);
-  }
-  85% {
-    transform: translate(-50%, -50%) scale(1.04) rotate(-13deg);
-  }
-  100% {
-    opacity: 0.93;
-    transform: translate(-50%, -50%) scale(1) rotate(-12deg);
-  }
-}
-
-.animate-stamp-slam {
-  animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Cursive signature reveal */
-@keyframes cursiveReveal {
-  0% {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    transform: translateY(3px);
+    transform: translateY(18px);
   }
   100% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
     transform: translateY(0);
   }
 }
 
-.animate-cursive {
-  animation: cursiveReveal 0.6s ease-out forwards;
+.animate-fade-up {
+  animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes epilogueFadeUp {
+/* Envelope flap pop */
+@keyframes letterUnfold {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: scale(0.92) translateY(16px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1) translateY(0);
   }
 }
 
-.animate-epilogue-enter {
-  animation: epilogueFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-letter-open {
+  animation: letterUnfold 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle heartbeat */
+@keyframes heartBeatGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 12px rgba(251, 113, 133, 0.55));
+  }
+  20% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.8));
+  }
+  40% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-heartbeat {
+  animation: heartBeatGlow 2.2s ease-in-out infinite;
 }
 
 @media print {
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #111111 !important;
   }
   .no-print {
     display: none !important;
-  }
-  #certificate-print-root {
-    box-shadow: none !important;
-    margin: 0 auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    page-break-inside: avoid;
   }
 }
