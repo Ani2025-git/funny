@@ -1,131 +1,249 @@
-import React, { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { cinematicAudio } from './utils/cinematicAudio';
-import { PersistentHud } from './components/shared/PersistentHud';
-import { SceneOneEmergency } from './components/scenes/SceneOneEmergency';
-import { SceneTwoLetter } from './components/scenes/SceneTwoLetter';
-import { SceneThreeInvestigation } from './components/scenes/SceneThreeInvestigation';
-import { SceneFourCourtroom } from './components/scenes/SceneFourCourtroom';
-import { SceneFiveVerdict } from './components/scenes/SceneFiveVerdict';
-import { SceneSixFarewell } from './components/scenes/SceneSixFarewell';
-import { SceneSevenEnding } from './components/scenes/SceneSevenEnding';
+import React, { useState } from 'react';
+import confetti from 'canvas-confetti';
+import {
+  CASE_DETAILS,
+  DEFAULT_ASSETS_TERMS,
+  DEFAULT_GROUNDS,
+  TREAT_COMPENSATION_ITEMS,
+} from './data/courtData';
+import { playCourtChime, playGavelSlam, playSignClick } from './utils/courtAudio';
+import { BreakingNewsTicker } from './components/BreakingNewsTicker';
+import { OpeningCurtainModal } from './components/OpeningCurtainModal';
+import { DramaMeter } from './components/DramaMeter';
+import { OfficialCertificate } from './components/OfficialCertificate';
+import { TreatCalculator } from './components/TreatCalculator';
+import { GroundsAndAssetsPanel } from './components/GroundsAndAssetsPanel';
+import { WitnessVerdictsPanel } from './components/WitnessVerdictsPanel';
+import { EvidenceUploadCard } from './components/EvidenceUploadCard';
+import { CourtActionsBar } from './components/CourtActionsBar';
+import { ReconcileModal } from './components/ReconcileModal';
 
 export default function App() {
-  const [scene, setScene] = useState(1);
-  const [isAudioEnabled, setIsAudioEnabled] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.65);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const curtainRef = useRef(null);
+  const [isIntroOpen, setIsIntroOpen] = useState(true);
+  const [groundsOptions, setGroundsOptions] = useState(DEFAULT_GROUNDS);
+  const [selectedGrounds, setSelectedGrounds] = useState(DEFAULT_GROUNDS.slice(0, 2));
+  const [selectedAssets, setSelectedAssets] = useState(DEFAULT_ASSETS_TERMS);
 
-  const handleActivateDrama = () => {
-    const ok = cinematicAudio.activateDrama();
-    if (ok) {
-      setIsAudioEnabled(true);
-      setIsMuted(false);
+  const [selectedTreats, setSelectedTreats] = useState(() =>
+    TREAT_COMPENSATION_ITEMS.reduce((acc, item) => {
+      acc[item.id] = !!item.defaultChecked;
+      return acc;
+    }, {})
+  );
+  const [apologyWaived, setApologyWaived] = useState(false);
+
+  const [witnessVerdicts, setWitnessVerdicts] = useState({
+    witness1: 'Need Treat to Decide',
+    witness2: 'Guilty',
+  });
+
+  const [evidenceUrl, setEvidenceUrl] = useState('');
+
+  const [signatures, setSignatures] = useState({
+    partyA: null,
+    partyB: null,
+    witness1: null,
+    witness2: null,
+  });
+
+  const [isStamped, setIsStamped] = useState(false);
+  const [stampKey, setStampKey] = useState(0);
+  const [isShaking, setIsShaking] = useState(false);
+  const [isReconcileOpen, setIsReconcileOpen] = useState(false);
+  const [isReconciled, setIsReconciled] = useState(false);
+
+  const totalSettlementOwed = TREAT_COMPENSATION_ITEMS.reduce((sum, item) => {
+    if (!selectedTreats[item.id]) return sum;
+    if (item.waivable && apologyWaived) return sum;
+    return sum + item.amount;
+  }, 0);
+
+  const handleEnterCourt = () => {
+    playCourtChime();
+    setIsIntroOpen(false);
+  };
+
+  const handleToggleGround = (reason) => {
+    setSelectedGrounds((prev) =>
+      prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]
+    );
+  };
+
+  const handleAddCustomGround = (customReason) => {
+    if (!groundsOptions.includes(customReason)) {
+      setGroundsOptions((prev) => [...prev, customReason]);
+    }
+    if (!selectedGrounds.includes(customReason)) {
+      setSelectedGrounds((prev) => [...prev, customReason]);
     }
   };
 
-  const handleToggleMute = () => {
-    if (!isAudioEnabled) {
-      handleActivateDrama();
-      return;
-    }
-    const unmuted = cinematicAudio.toggleMute();
-    setIsMuted(!unmuted);
+  const handleToggleAsset = (term) => {
+    setSelectedAssets((prev) =>
+      prev.includes(term) ? prev.filter((t) => t !== term) : [...prev, term]
+    );
   };
 
-  const handleVolumeChange = (val) => {
-    setVolume(val);
-    cinematicAudio.setVolume(val);
-    if (val > 0 && isMuted) {
-      setIsMuted(false);
-    }
+  const handleToggleTreat = (id) => {
+    setSelectedTreats((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const goToScene = (targetScene) => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
-
-    // Fade out Act 1 audio cleanly when leaving Scene 1 or entering Scene 5 silence
-    if (scene === 1) {
-      cinematicAudio.fadeMusicTo(0.25, 0.45);
-    }
-
-    const curtain = curtainRef.current;
-    if (curtain) {
-      gsap
-        .timeline()
-        .set(curtain, { display: 'block', opacity: 0 })
-        .to(curtain, {
-          opacity: 1,
-          duration: 0.45,
-          ease: 'power2.inOut',
-          onComplete: () => {
-            setScene(targetScene);
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            if (targetScene >= 2 && targetScene <= 4 && isAudioEnabled) {
-              cinematicAudio.setMood('comedy');
-            }
-          },
-        })
-        .to(curtain, {
-          opacity: 0,
-          duration: 0.55,
-          ease: 'power2.out',
-          onComplete: () => {
-            gsap.set(curtain, { display: 'none' });
-            setIsTransitioning(false);
-          },
-        });
-    } else {
-      setScene(targetScene);
-      setIsTransitioning(false);
-    }
+  const handleSelectWitnessVerdict = (witnessKey, verdict) => {
+    setWitnessVerdicts((prev) => ({ ...prev, [witnessKey]: verdict }));
   };
 
-  const handleReplay = () => {
-    cinematicAudio.stopRain(0.6);
-    if (isAudioEnabled) {
-      cinematicAudio.setMood('comedy');
-    }
-    goToScene(1);
+  const handleSign = (key) => {
+    playSignClick();
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setSignatures((prev) => ({ ...prev, [key]: timestamp }));
+  };
+
+  const handleClearSignature = (key) => {
+    setSignatures((prev) => ({ ...prev, [key]: null }));
+  };
+
+  const handleAutoSignAll = () => {
+    playSignClick();
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setSignatures({
+      partyA: timestamp,
+      partyB: timestamp,
+      witness1: timestamp,
+      witness2: timestamp,
+    });
+  };
+
+  const fireDramaConfetti = () => {
+    confetti({
+      particleCount: 100,
+      spread: 78,
+      origin: { y: 0.56 },
+      colors: ['#b91c1c', '#d4af37', '#ffffff', '#f43f5e'],
+    });
+  };
+
+  const handleStrikeGavel = () => {
+    playGavelSlam();
+    setIsReconciled(false);
+    setIsStamped(true);
+    setStampKey((k) => k + 1);
+    setIsShaking(false);
+    window.setTimeout(() => setIsShaking(true), 10);
+    window.setTimeout(() => setIsShaking(false), 520);
+    fireDramaConfetti();
+  };
+
+  const handleReconcile = () => {
+    playCourtChime();
+    setIsStamped(false);
+    setIsReconciled(true);
+    setIsReconcileOpen(true);
+    fireDramaConfetti();
   };
 
   return (
-    <div className="story-shell">
-      <PersistentHud
-        currentScene={scene}
-        isAudioEnabled={isAudioEnabled}
-        isMuted={isMuted}
-        volume={volume}
-        onToggleMute={handleToggleMute}
-        onVolumeChange={handleVolumeChange}
-      />
+    <div className="min-h-screen flex flex-col">
+      <BreakingNewsTicker />
 
-      {/* GSAP Fade-to-black curtain overlay */}
+      <OpeningCurtainModal isOpen={isIntroOpen} onEnter={handleEnterCourt} />
+
       <div
-        ref={curtainRef}
-        className="scene-curtain"
-        style={{ display: 'none', opacity: 0 }}
-        aria-hidden="true"
-      />
+        className={`flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-8 ${
+          isShaking ? 'animate-gavel-shake' : ''
+        }`}
+      >
+        {/* Top Portal Header */}
+        <header className="text-center space-y-2 no-print">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-courtCard border border-goldGlow/40 text-xs font-semibold text-goldBright tracking-wider uppercase">
+            <span>⚖️ {CASE_DETAILS.appTitle}</span>
+          </div>
+          <h1 className="font-serif text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Notice of Friendship Dissolution
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-400">
+            Case No. <span className="font-mono text-goldBright">{CASE_DETAILS.caseNumber}</span> •
+            Official Separation Date: <strong>{CASE_DETAILS.separationDate}</strong>
+          </p>
+        </header>
 
-      <main className="scene-stage">
-        {scene === 1 && (
-          <SceneOneEmergency
-            isAudioEnabled={isAudioEnabled}
-            onActivateDrama={handleActivateDrama}
-            onNextScene={() => goToScene(2)}
+        {/* Live Drama & Patience Meter */}
+        <DramaMeter
+          groundsCount={selectedGrounds.length}
+          isReconciled={isReconciled}
+        />
+
+        {/* Official Certificate Centerpiece */}
+        <main>
+          <OfficialCertificate
+            selectedGrounds={selectedGrounds}
+            selectedAssets={selectedAssets}
+            totalSettlementOwed={totalSettlementOwed}
+            witnessVerdicts={witnessVerdicts}
+            evidenceUrl={evidenceUrl}
+            signatures={signatures}
+            onSign={handleSign}
+            onClearSignature={handleClearSignature}
+            isStamped={isStamped}
+            stampKey={stampKey}
           />
-        )}
-        {scene === 2 && <SceneTwoLetter onNextScene={() => goToScene(3)} />}
-        {scene === 3 && <SceneThreeInvestigation onNextScene={() => goToScene(4)} />}
-        {scene === 4 && <SceneFourCourtroom onNextScene={() => goToScene(5)} />}
-        {scene === 5 && <SceneFiveVerdict onNextScene={() => goToScene(6)} />}
-        {scene === 6 && <SceneSixFarewell onNextScene={() => goToScene(7)} />}
-        {scene === 7 && <SceneSevenEnding onReplay={handleReplay} />}
-      </main>
+        </main>
+
+        {/* Interactive Docket Controls Grid */}
+        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          <GroundsAndAssetsPanel
+            groundsOptions={groundsOptions}
+            selectedGrounds={selectedGrounds}
+            onToggleGround={handleToggleGround}
+            onAddCustomGround={handleAddCustomGround}
+            assetsOptions={DEFAULT_ASSETS_TERMS}
+            selectedAssets={selectedAssets}
+            onToggleAsset={handleToggleAsset}
+          />
+
+          <div className="space-y-6">
+            <TreatCalculator
+              selectedItems={selectedTreats}
+              onToggleItem={handleToggleTreat}
+              apologyWaived={apologyWaived}
+              onToggleApology={() => setApologyWaived((v) => !v)}
+            />
+
+            <WitnessVerdictsPanel
+              verdicts={witnessVerdicts}
+              onSelectVerdict={handleSelectWitnessVerdict}
+            />
+
+            <EvidenceUploadCard
+              evidenceUrl={evidenceUrl}
+              onUpload={setEvidenceUrl}
+              onClear={() => setEvidenceUrl('')}
+            />
+          </div>
+        </div>
+
+        {/* Gavel, Reconcile, Print & WhatsApp Share */}
+        <CourtActionsBar
+          onStrikeGavel={handleStrikeGavel}
+          onReconcile={handleReconcile}
+          onAutoSignAll={handleAutoSignAll}
+          onPrint={() => window.print()}
+          isStamped={isStamped}
+          totalSettlementOwed={totalSettlementOwed}
+        />
+      </div>
+
+      <ReconcileModal
+        isOpen={isReconcileOpen}
+        onClose={() => setIsReconcileOpen(false)}
+      />
     </div>
   );
 }

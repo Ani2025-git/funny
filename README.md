@@ -1,6 +1,6 @@
-# funny
+# Supreme Court of Friendship — Divorce Portal
 
-Official Digital Friendship Divorce Portal built with React, Vite, CSS, and jsPDF.
+Satirical React + Tailwind CSS Friendship Divorce Portal (parody / entertainment only).
 
 ## Run Locally
 

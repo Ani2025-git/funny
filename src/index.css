@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #070b14;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 46%),
+    radial-gradient(circle at 12% 78%, rgba(185, 28, 28, 0.18), transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(30, 58, 138, 0.2), transparent 46%);
+  color: #f8fafc;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.parchment-surface {
+  background-color: #fbf7ed;
+  background-image:
+    radial-gradient(rgba(160, 125, 65, 0.08) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(235, 224, 200, 0.42));
+  background-size: 18px 18px, 100% 100%;
+}
+
+/* Breaking News Ticker Marquee */
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: tickerScroll 28s linear infinite;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Screen shake on gavel slam */
+@keyframes gavelShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px) rotate(-0.35deg); }
+  30% { transform: translate(7px, -4px) rotate(0.35deg); }
+  45% { transform: translate(-5px, -3px); }
+  60% { transform: translate(5px, 3px); }
+  75% { transform: translate(-2px, 1px); }
+}
+
+.animate-gavel-shake {
+  animation: gavelShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Giant red stamp slam */
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3) rotate(-25deg);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(0.9) rotate(-10deg);
+    filter: blur(0);
+  }
+  85% {
+    transform: translate(-50%, -50%) scale(1.04) rotate(-13deg);
+  }
+  100% {
+    opacity: 0.93;
+    transform: translate(-50%, -50%) scale(1) rotate(-12deg);
+  }
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Cursive signature reveal */
+@keyframes cursiveReveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+.animate-cursive {
+  animation: cursiveReveal 0.6s ease-out forwards;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #certificate-print-root {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+}
